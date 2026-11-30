@@ -215,3 +215,52 @@ This project demonstrates a practical AWS cloud monitoring and alert-processing 
 It provides hands-on experience with infrastructure monitoring, metric collection, alarm configuration, event-driven automation, and serverless integration.
 The project establishes a foundation for future AI-driven monitoring and self-healing capabilities.
 
+## AI Incident Analysis
+
+The project integrates Amazon Bedrock with the AWS Lambda monitoring workflow using the Amazon Nova Micro foundation model.
+When a CloudWatch alarm enters the ALARM state:
+1. Lambda receives the alarm notification through SNS.
+2. Incident details are prepared for AI analysis.
+3. Amazon Nova Micro is invoked through the Bedrock Runtime API.
+4. AI generates an incident diagnosis and recommended recovery steps.
+5. The analysis is written to CloudWatch Logs.
+
+**Note:** AI model invocation is implemented, but successful AI response generation is currently limited by the Amazon Bedrock daily token quota.
+
+Safe Self-Healing Logic
+
+The Lambda function includes controlled recovery logic for memory alarms.
+
+- Checks the EC2 instance state before recovery.
+- Skips recovery if the EC2 instance is stopped.
+- Uses a dry-run safety lock by default.
+- Supports an explicitly enabled EC2 reboot action for a running instance.
+- Disk alarms generate diagnostic recommendations without automatic reboot.
+
+Automatic reboot is disabled by default.
+
+Testing Results
+
+| Test | Result |
+|---|---|
+| Memory alarm processing | Successful |
+| Stopped EC2 state detection | Successful |
+| Safe recovery skip | Successful |
+| Disk alarm processing | Successful |
+| AI model invocation | Quota limited |
+| Actual EC2 reboot | Not tested |
+
+Current Limitations
+
+- Amazon Nova Micro response generation is pending successful quota availability.
+- Actual EC2 reboot recovery has not been tested.
+- Self-healing currently uses controlled, rule-based logic.
+
+Future Improvements
+
+- Complete AI incident analysis testing.
+- Add additional recovery actions.
+- Implement recovery verification.
+- Improve alert handling and incident reporting.
+- Add more intelligent infrastructure diagnostics.
+
